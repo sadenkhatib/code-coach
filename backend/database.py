@@ -106,6 +106,20 @@ def get_all_logged_exercises():
     return [r["exercise_name"] for r in rows]
 
 
+def ping_db():
+    """Run a real query against Supabase so the project counts as active.
+
+    Hit regularly by the keep-alive workflow so the free-tier project is
+    not paused for inactivity. Returns the number of logged rows.
+    """
+    conn = get_connection()
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) AS n FROM workout_logs")
+        n = cur.fetchone()["n"]
+    conn.close()
+    return n
+
+
 def reset_all_logs():
     """Delete every row in workout_logs — wipes all progress history."""
     conn = get_connection()
