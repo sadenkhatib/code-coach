@@ -9,6 +9,7 @@ from database import (
     get_last_session,
     get_all_logged_exercises,
     reset_all_logs,
+    ping_db,
 )
 from progression import suggest_progression
 
@@ -132,6 +133,17 @@ def reset_progress():
 @app.route('/')
 def health():
     return 'ok', 200
+
+
+@app.route('/keepalive', methods=['GET'])
+def keepalive():
+    """Pinged on a schedule: wakes the Render service and queries Supabase
+    so neither the free-tier server nor the database goes idle."""
+    try:
+        rows = ping_db()
+        return jsonify({"status": "ok", "db": "ok", "rows": rows})
+    except Exception as e:
+        return jsonify({"status": "error", "db": str(e)}), 503
 
 if __name__ == '__main__':
     debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
