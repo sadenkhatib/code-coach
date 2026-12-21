@@ -10,6 +10,15 @@ const GOAL_MAP = {
   'Fat Loss':    'fat loss',
 };
 
+const GOALS = [
+  { label: 'Hypertrophy', desc: 'Build muscle size' },
+  { label: 'Strength',    desc: 'Lift heavier, fewer reps' },
+  { label: 'Fat Loss',    desc: 'Burn more, keep muscle' },
+];
+
+// Competition plate colours, cycled across training days
+const PLATES = ['red', 'blue', 'yellow', 'green'];
+
 function App() {
   const [activeTab, setActiveTab] = useState('plan');
 
@@ -63,20 +72,21 @@ function App() {
 
   return (
     <div className="app">
-      <img
-        src="https://ih1.redbubble.net/image.5125089331.2719/raf,360x360,075,t,fafafa:ca443f4786.jpg"
-        alt="CodeCoach logo"
-        style={{ width: 200, height: 'auto' }}
-      />
-      <h1>CodeCoach Workout Planner</h1>
+      <header className="masthead">
+        <div className="brand">
+          <h1 className="wordmark">CodeCoach</h1>
+          <p className="tagline">Plan your training week, log every lift, and know what to load next time.</p>
+        </div>
+        <Barbell />
+      </header>
 
       {/* Tab Navigation */}
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Sections">
         <button
           className={`tab ${activeTab === 'plan' ? 'tab-active' : ''}`}
           onClick={() => setActiveTab('plan')}
         >
-          Generate Plan
+          Plan
         </button>
         <button
           className={`tab ${activeTab === 'log' ? 'tab-active' : ''}`}
@@ -91,7 +101,7 @@ function App() {
           disabled={!plan && activeTab !== 'log'}
           title={!plan ? 'Generate a plan first' : undefined}
         >
-          Log Session
+          Log session
         </button>
         <button
           className={`tab ${activeTab === 'progress' ? 'tab-active' : ''}`}
@@ -104,66 +114,88 @@ function App() {
       {/* ── Generate Plan ── */}
       {activeTab === 'plan' && (
         <>
-          <div className="card">
-            <label>
-              Goal:
-              <select value={goal} onChange={(e) => setGoal(e.target.value)}>
-                <option value="">-- Choose a goal --</option>
-                <option value="Hypertrophy">Hypertrophy</option>
-                <option value="Strength">Strength</option>
-                <option value="Fat Loss">Fat Loss</option>
-              </select>
-            </label>
-
-            <label>
-              Days per Week:
-              <select
-                value={days}
-                onChange={(e) => setDays(e.target.value ? String(e.target.value) : '')}
-              >
-                <option value="">-- Choose days --</option>
-                {[1, 2, 3, 4, 5, 6].map((d) => (
-                  <option key={d} value={d}>{d}</option>
+          <section className="panel planner">
+            <fieldset className="field">
+              <legend className="field-label">What are you training for?</legend>
+              <div className="goal-options">
+                {GOALS.map((g) => (
+                  <button
+                    key={g.label}
+                    type="button"
+                    className={`goal-option ${goal === g.label ? 'is-selected' : ''}`}
+                    aria-pressed={goal === g.label}
+                    onClick={() => setGoal(g.label)}
+                  >
+                    <span className="goal-name">{g.label}</span>
+                    <span className="goal-desc">{g.desc}</span>
+                  </button>
                 ))}
-              </select>
-            </label>
+              </div>
+            </fieldset>
+
+            <fieldset className="field">
+              <legend className="field-label">Days per week</legend>
+              <div className="day-options">
+                {[1, 2, 3, 4, 5, 6].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className={`day-option ${days === String(d) ? 'is-selected' : ''}`}
+                    aria-pressed={days === String(d)}
+                    aria-label={`${d} ${d === 1 ? 'day' : 'days'} per week`}
+                    onClick={() => setDays(String(d))}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
 
             <button
+              className="btn-primary"
               onClick={fetchPlan}
               disabled={loading || !goal || !days}
-              title={!goal || !days ? 'Choose both goal and days' : 'Generate plan'}
+              title={!goal || !days ? 'Choose both goal and days' : undefined}
             >
-              {loading ? 'Loading…' : 'Get Workout Plan'}
+              {loading ? 'Building your plan…' : 'Build my plan'}
             </button>
-          </div>
+          </section>
 
           {error && <p className="error">{error}</p>}
 
           {plan && (
-            <div className="plan-display">
-              <h2>Goal: {goal}</h2>
-              <p><strong>Note:</strong> {plan.note}</p>
-              {plan.plan.map((day) => (
-                <div key={day.day} className="day" data-focus={day.focus}>
-                  <div className="day-header">
-                    <h3>{day.day} — Focus: {day.focus}</h3>
-                    <button
-                      className="btn-log-day"
-                      onClick={() => openLogger(day.exercises)}
-                    >
-                      Log This Day
-                    </button>
-                  </div>
-                  <ul>
-                    {day.exercises.map((ex, idx) => (
-                      <li key={idx}>
-                        <strong>{ex.exercise}</strong> — {ex.sets} sets × {ex.reps} reps
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            <section className="plan-display">
+              <div className="plan-heading">
+                <h2>Your {plan.plan.length}-day {goal.toLowerCase()} week</h2>
+                {plan.note && <p className="plan-note">{plan.note}</p>}
+              </div>
+              <div className="day-grid">
+                {plan.plan.map((day, di) => (
+                  <article key={day.day} className={`day day-${PLATES[di % PLATES.length]}`}>
+                    <div className="day-header">
+                      <div>
+                        <span className="day-name">{day.day}</span>
+                        <h3>{day.focus}</h3>
+                      </div>
+                      <button
+                        className="btn-log-day"
+                        onClick={() => openLogger(day.exercises)}
+                      >
+                        Log this day
+                      </button>
+                    </div>
+                    <ul>
+                      {day.exercises.map((ex, idx) => (
+                        <li key={idx}>
+                          <span className="ex-name">{ex.exercise}</span>
+                          <span className="ex-scheme">{ex.sets} × {ex.reps}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </section>
           )}
         </>
       )}
@@ -179,9 +211,9 @@ function App() {
               onCancel={handleLogCancel}
             />
           ) : (
-            <div className="empty-state">
-              <p>Generate a plan first, then click <strong>"Log This Day"</strong> on any workout day to log your session.</p>
-              <button onClick={() => setActiveTab('plan')}>Go to Generate Plan</button>
+            <div className="panel empty-state">
+              <p>Build a plan first, then choose <strong>Log this day</strong> on any workout to record your lifts.</p>
+              <button className="btn-primary" onClick={() => setActiveTab('plan')}>Build a plan</button>
             </div>
           )}
         </>
@@ -189,6 +221,24 @@ function App() {
 
       {/* ── Progress ── */}
       {activeTab === 'progress' && <ProgressView />}
+    </div>
+  );
+}
+
+/* Decorative loaded barbell — plates ordered heaviest (inside) to lightest (outside). */
+function Barbell() {
+  const plates = ['red', 'blue', 'yellow', 'green'];
+  return (
+    <div className="barbell" aria-hidden="true">
+      <div className="sleeve sleeve-left">
+        {[...plates].reverse().map((c, i) => <span key={c} className={`plate plate-${c}`} style={{ '--i': plates.length - 1 - i }} />)}
+        <span className="collar" />
+      </div>
+      <div className="bar" />
+      <div className="sleeve sleeve-right">
+        <span className="collar" />
+        {plates.map((c, i) => <span key={c} className={`plate plate-${c}`} style={{ '--i': i }} />)}
+      </div>
     </div>
   );
 }
