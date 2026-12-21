@@ -101,15 +101,15 @@ export default function WorkoutLogger({ exercises, goal, onComplete, onCancel })
   }
 
   if (saved) {
-    return <p className="logger-success">Session saved! Redirecting to Progress…</p>;
+    return <div className="panel logger-success"><span className="success-mark" aria-hidden="true">✓</span><p>Session saved. Opening your progress…</p></div>;
   }
 
   return (
-    <div className="logger">
+    <div className="panel logger">
       <div className="logger-header">
-        <button className="btn-ghost" onClick={onCancel}>← Back</button>
-        <h2>Log Workout Session</h2>
-        <p className="logger-goal-label">Goal: <strong>{goal}</strong></p>
+        <button className="btn-ghost" onClick={onCancel}>Back to plan</button>
+        <h2>Log your session</h2>
+        <p className="logger-goal-label">Goal: <strong>{goal}</strong>. Leave an exercise blank to skip it.</p>
       </div>
 
       {logs.map((log, i) => {
@@ -154,7 +154,7 @@ export default function WorkoutLogger({ exercises, goal, onComplete, onCancel })
                 />
               </label>
               <label className="log-label">
-                Sets Completed
+                Sets done
                 <input
                   type="number"
                   min="0"
@@ -195,7 +195,7 @@ export default function WorkoutLogger({ exercises, goal, onComplete, onCancel })
         onClick={handleSubmit}
         disabled={loading}
       >
-        {loading ? 'Saving…' : 'Save Session'}
+        {loading ? 'Saving…' : 'Save session'}
       </button>
     </div>
   );

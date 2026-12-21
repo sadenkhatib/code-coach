@@ -82,16 +82,16 @@ export default function ProgressView() {
   }
 
   return (
-    <div className="progress-view">
+    <div className="panel progress-view">
       <div className="progress-header">
-        <h2>Exercise Progress</h2>
+        <h2>Progress</h2>
         {exercises.length > 0 && (
           <button
             className="btn-reset"
             onClick={handleReset}
             disabled={resetting}
           >
-            {resetting ? 'Resetting…' : 'Reset Progress'}
+            {resetting ? 'Resetting…' : 'Reset progress'}
           </button>
         )}
       </div>
@@ -100,7 +100,7 @@ export default function ProgressView() {
 
       {!listLoading && exercises.length === 0 && (
         <p className="muted">
-          No sessions logged yet. Generate a plan, then use "Log This Day" to record your lifts.
+          No sessions logged yet. Build a plan, then choose Log this day to record your lifts.
         </p>
       )}
 
@@ -113,7 +113,7 @@ export default function ProgressView() {
               onChange={(e) => setSelected(e.target.value)}
               className="progress-select"
             >
-              <option value="">— choose an exercise —</option>
+              <option value="">Choose an exercise</option>
               {exercises.map((name) => (
                 <option key={name} value={name}>{name}</option>
               ))}
@@ -127,7 +127,7 @@ export default function ProgressView() {
       {suggestion && !loading && (
         <div className={`suggestion-chip suggestion-${suggestion.action} suggestion-lg`}>
           <div className="suggestion-header">
-            Next Session Suggestion
+            Next session
           </div>
           {suggestion.action !== 'first_session' ? (
             <>
@@ -148,8 +148,8 @@ export default function ProgressView() {
                 <th>Goal</th>
                 <th>Weight (lbs)</th>
                 <th>Sets</th>
-                <th>Reps per Set</th>
-                <th>Avg Reps</th>
+                <th>Reps per set</th>
+                <th>Avg reps</th>
               </tr>
             </thead>
             <tbody>
